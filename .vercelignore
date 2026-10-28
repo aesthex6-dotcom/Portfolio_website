@@ -1,0 +1,11 @@
+node_modules
+dist
+dev-server.log
+*.png
+*.pdf
+brag-output/
+src/assets/cinematics/
+test-*.png
+measure-*.png
+compare-*.png
+fix-*.png
