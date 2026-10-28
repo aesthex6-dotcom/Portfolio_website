@@ -12,6 +12,13 @@ Hey, I'm {{name}} — an {{age}}-year-old {{degree}} student at {{school}}, curr
 
 Honestly? I'm just a curious guy who got hooked on AI. These days I spend my time building things, learning ML and LLMs, and getting ready for my first internship.
 
+## My study life
+
+**Keywords:** study, education, college, courses, ece, coursework, classes, grades
+I'm in my second year at Bhopal: B.Tech Electronics & Communication Engineering at MANIT Bhopal, 2025 to 2029. It's real engineering coursework with a heavy side of machine learning and AI, so I'm learning the theory and immediately applying it by building. The best way to learn is by doing: code experiments end to end and ship small products.
+
+My current CGPA is 8.56, and I'm studying at MANIT Bhopal in B.Tech ECE (2025–2029, second year). I aim to keep grades honest while growing in ML, AI agents, and full-stack craft. Outside the classroom I read ML fundamentals, signal-processing basics, and web-design thinking. If something isn't explored deeply yet, I say so plainly.
+
 ## How I got into tech
 
 **Keywords:** story, started, began, journey, spark, discovered, path, history
