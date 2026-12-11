@@ -17,6 +17,8 @@ interface Message {
   text: string
   links?: { label: string; url: string }[]
   chips?: string[]
+  source?: 'remote' | 'local'
+  error?: boolean
 }
 
 type QuickItem = { label: string; question: string } | { label: string; href: string }
@@ -84,6 +86,7 @@ export function AIChat() {
   const [topic, setTopic] = useState<string | null>(null)
   const [input, setInput] = useState('')
   const [typing, setTyping] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const isMobile = useMediaQuery('(max-width: 639px)')
@@ -109,16 +112,42 @@ export function AIChat() {
     const text = (raw ?? input).trim()
     if (!text || typing) return
     setInput('')
+    setError(null)
     const history = messages
     setMessages((m) => [...m, { role: 'user', text }])
     setTyping(true)
-    const reply = await twinReply(text, { history, topic, recruiter: recruiterMode })
-    setTyping(false)
-    setTopic(reply.topic ?? null)
-    setMessages((m) => [
-      ...m,
-      { role: 'assistant', text: reply.text, links: reply.links, chips: reply.chips },
-    ])
+    try {
+      const reply = await twinReply(text, { history, topic, recruiter: recruiterMode })
+      setTyping(false)
+      setTopic(reply.topic ?? null)
+      setMessages((m) => [
+        ...m,
+        {
+          role: 'assistant',
+          text: reply.text,
+          links: reply.links,
+          chips: reply.chips,
+          source: reply.source ?? 'local',
+        },
+      ])
+    } catch {
+      setTyping(false)
+      setError('Something went wrong reaching the twin. Falling back to local knowledge.')
+      // Fall back to local reply transparently
+      const fallback = await twinReply(text, { history: [...history, { role: 'user', text }], topic, recruiter: recruiterMode })
+      setMessages((m) => [
+        ...m,
+        {
+          role: 'assistant',
+          text: fallback.text,
+          links: fallback.links,
+          chips: fallback.chips,
+          source: 'local',
+          error: true,
+        },
+      ])
+      setTopic(fallback.topic ?? null)
+    }
   }
 
   const questions = recruiterMode
@@ -223,6 +252,33 @@ export function AIChat() {
                       <p className="whitespace-pre-wrap">{m.text}</p>
                     )}
 
+                    {/* Small source tag — does not change the AI's voice, only shows the provenance */}
+                    {m.source && (
+                      <div className="mt-1 flex items-center gap-1">
+                        {m.source === 'remote' ? (
+                          <>
+                            <span className="h-2 w-2 rounded-full bg-ok" />
+                            <span className="text-[10px] font-medium text-[var(--text-muted)]">AI · Twin</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="h-2 w-2 rounded-full bg-edge" />
+                            <span className="text-[10px] font-medium text-[var(--text-muted)]">Local knowledge</span>
+                          </>
+                        )}
+                        {m.error && (
+                          <button
+                            type="button"
+                            onClick={() => setError(null)}
+                            className="ml-1 shrink-0 text-[10px] text-faint underline-offset-4 hover:underline"
+                            aria-label="Dismiss notice"
+                          >
+                            dismiss
+                          </button>
+                        )}
+                      </div>
+                    )}
+
                     {m.links && (
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {m.links.map((l) =>
@@ -275,6 +331,14 @@ export function AIChat() {
                 </div>
               )}
             </div>
+
+            {/* Status / error banner — accessible and preserves layout */}
+            {error && (
+              <div role="status" aria-live="polite" className="mx-4 mb-2 rounded-lg border border-edge bg-raised/60 px-3 py-2 text-[11px] leading-relaxed text-[var(--text-muted)]">
+                <p className="font-medium text-ink">{error}</p>
+                <p className="mt-0.5">The twin answered from local knowledge. For full AI answers, check connection or try again shortly.</p>
+              </div>
+            )}
 
             {/* Suggested questions */}
             <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pb-2">

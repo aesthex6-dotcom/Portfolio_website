@@ -30,6 +30,8 @@ export interface TwinReply {
   chips?: string[]
   /** The matched section id — the engine's "current topic". */
   topic?: string | null
+  /** If set, indicates whether answer came from remote AI or local knowledge. */
+  source?: 'remote' | 'local'
 }
 
 /** What the engine knows about the conversation so far. */
