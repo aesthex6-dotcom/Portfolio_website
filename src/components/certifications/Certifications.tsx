@@ -22,50 +22,119 @@ export function Certifications() {
         {certifications.length > 0 ? (
           <ol className="rule-list">
             {certifications.map((c, i) => {
-              const row = (
-                <>
-                  <span className="font-mono text-[11px] text-faint transition-colors duration-500 group-hover:text-accent">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
+              const pad = String(i + 1).padStart(2, '0')
+              const description = c.descriptionKey ? t(mode, c.descriptionKey) : c.description
+              const imageAlt = c.imageAltKey
+                ? t(mode, c.imageAltKey)
+                : (c.imageAlt ?? c.title)
+              const completedDate = c.dateKey ? t(mode, c.dateKey) : c.year
+              const linked = Boolean(c.credentialUrl)
 
-                  <span className="block">
-                    <span className="flex flex-wrap items-baseline gap-x-3">
-                      <h3 className="font-display text-xl font-semibold tracking-[-0.02em] text-ink transition-transform duration-500 ease-out group-hover:translate-x-1 md:text-2xl">
-                        {c.title}
-                      </h3>
-                      <span className="text-sm text-muted">{c.issuer}</span>
-                    </span>
-                    <span className="mt-1.5 block max-w-2xl text-sm leading-relaxed text-muted md:text-[15px]">
-                      {c.description}
-                    </span>
-                  </span>
-
-                  <span className="flex items-center gap-4">
-                    <span className="hidden font-mono text-[11px] text-faint sm:block">{c.year}</span>
-                    {c.credentialUrl && (
-                      <Icon
-                        name="arrow-up-right"
-                        size={18}
-                        className="text-faint transition-all duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
-                      />
-                    )}
-                  </span>
-                </>
+              const image = c.image && (
+                <picture>
+                  {c.imageAvif && <source srcSet={c.imageAvif} type="image/avif" />}
+                  <img
+                    src={c.image}
+                    alt={imageAlt}
+                    loading="lazy"
+                    decoding="async"
+                    width={2400}
+                    height={1853}
+                    className="block h-auto w-full object-contain"
+                  />
+                </picture>
               )
 
-              const rowClass =
-                'rule-row group w-full grid-cols-[auto_1fr_auto] text-left'
-
               return (
-                <li key={c.title}>
+                <li
+                  key={c.title}
+                  className={'panel' + (i > 0 ? ' border-t border-edge' : '')}
+                >
                   <Reveal direction="left">
-                    {c.credentialUrl ? (
-                      <a href={c.credentialUrl} target="_blank" rel="noopener noreferrer" className={rowClass}>
-                        {row}
-                      </a>
-                    ) : (
-                      <div className={rowClass}>{row}</div>
-                    )}
+                    <div
+                      className={
+                        'group grid gap-10 py-10 md:items-start' +
+                        (c.image
+                          ? ' md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16'
+                          : '')
+                      }
+                    >
+                      {c.image && (
+                        <div>
+                          {linked ? (
+                            <a
+                              href={c.credentialUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`${t(mode, 'certifications.verifyLabel')}: ${c.title} (${t(
+                                mode,
+                                'certifications.opensNewTab',
+                              )})`}
+                              className="block rounded-xl border border-edge bg-surface p-2.5 shadow-[inset_0_1px_0_0_rgba(245,247,242,0.02)] transition-colors duration-500 hover:border-edge-strong sm:p-3.5"
+                            >
+                              {image}
+                            </a>
+                          ) : (
+                            <div className="block rounded-xl border border-edge bg-surface p-2.5 shadow-[inset_0_1px_0_0_rgba(245,247,242,0.02)] sm:p-3.5">
+                              {image}
+                            </div>
+                          )}
+                          <div className="mt-4 flex items-center justify-between gap-4 px-1">
+                            <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-faint">
+                              {t(mode, 'certifications.documentLabel')} · {pad}
+                            </span>
+                            <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-faint">
+                              {c.year}
+                              {linked && (
+                                <Icon name="arrow-up-right" size={12} className="text-accent" />
+                              )}
+                            </span>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className={c.image ? 'md:pt-2' : undefined}>
+                        <p className="flex items-center gap-3">
+                          <span className="font-mono text-[11px] text-faint transition-colors duration-500 group-hover:text-accent">
+                            {pad}
+                          </span>
+                          <span className="h-px w-8 bg-edge" aria-hidden />
+                          <span className="eyebrow">{t(mode, 'certifications.documentLabel')}</span>
+                        </p>
+
+                        <h3 className="mt-5 font-display text-2xl font-semibold leading-tight tracking-[-0.02em] text-ink md:text-[28px]">
+                          {c.title}
+                        </h3>
+
+                        <p className="mt-3 flex items-center gap-2 text-base text-muted">
+                          <Icon name="badge-check" size={16} className="shrink-0 text-accent" />
+                          {c.issuer}
+                        </p>
+
+                        <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.18em] text-faint">
+                          {t(mode, 'certifications.completedLabel')} · {completedDate}
+                        </p>
+
+                        <p className="mt-5 max-w-md text-[15px] leading-relaxed text-muted">
+                          {description}
+                        </p>
+
+                        {linked && (
+                          <a
+                            href={c.credentialUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn-ghost mt-8"
+                          >
+                            {t(mode, 'certifications.verifyLabel')}
+                            <span className="sr-only">
+                              ({t(mode, 'certifications.opensNewTab')})
+                            </span>
+                            <Icon name="arrow-up-right" size={16} className="text-accent" />
+                          </a>
+                        )}
+                      </div>
+                    </div>
                   </Reveal>
                 </li>
               )

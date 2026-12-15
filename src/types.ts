@@ -143,6 +143,18 @@ export interface Certification {
   year: string
   credentialUrl?: string
   description: string
+  /** Optional i18n key (e.g. 'certifications.xxxDescription') — preferred over `description` when present. */
+  descriptionKey?: string
+  /** Certificate image shown beside the details in the Certifications section (WebP master, ~2400px wide). */
+  image?: string
+  /** Optional AVIF rendition of `image`; served first via `<picture>` where supported. */
+  imageAvif?: string
+  /** Alt text for `image`; prefer `imageAltKey` when localized. */
+  imageAlt?: string
+  /** Optional i18n key for the image alt text (e.g. 'certifications.xxxImageAlt'). */
+  imageAltKey?: string
+  /** Optional i18n key for the completion date (e.g. 'certifications.xxxCompletedDate'). */
+  dateKey?: string
 }
 
 export interface Achievement {

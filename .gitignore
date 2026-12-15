@@ -55,3 +55,5 @@ hero_check.png
 # Original high-res cinematic PNG sources (preserved, not deployed)
 src/assets/cinematics/knight/*.png
 src/assets/cinematics/samurai/*.png
+.vercel
+.env*

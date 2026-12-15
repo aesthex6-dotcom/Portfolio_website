@@ -1,4 +1,5 @@
 import { profile } from '@/data/profile'
+import { certifications } from '@/data/certifications'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Reveal } from '@/components/ui/Reveal'
 import { useUI } from '@/store/ui'
@@ -41,6 +42,31 @@ export function RecruiterAbout() {
               <p className="mt-1 text-sm text-muted">{profile.education.school}</p>
               <p className="mt-1 font-mono text-[12px] text-faint">{profile.education.period}</p>
               <p className="mt-3 text-sm leading-relaxed text-muted">{profile.education.detail}</p>
+              {certifications.map((c) => {
+                const linked = Boolean(c.credentialUrl)
+                const body = (
+                  <>
+                    <p className="flex items-start justify-between gap-3">
+                      <span className="text-sm font-medium leading-snug text-ink">{c.title}</span>
+                      {linked && <Icon name="badge-check" size={16} className="mt-0.5 shrink-0 text-accent" />}
+                    </p>
+                    <p className="mt-1 text-[12px] leading-relaxed text-muted">
+                      {t(mode, 'certifications.recruiterCertLabel')} · {c.issuer} · {c.year}
+                    </p>
+                  </>
+                )
+                return (
+                  <div key={c.title} className="mt-5 border-t border-edge pt-4">
+                    {c.credentialUrl ? (
+                      <a href={c.credentialUrl} target="_blank" rel="noopener noreferrer" className="group block">
+                        {body}
+                      </a>
+                    ) : (
+                      body
+                    )}
+                  </div>
+                )
+              })}
             </div>
           </Reveal>
 

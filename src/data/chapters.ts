@@ -17,6 +17,6 @@ export const chapters: Chapter[] = [
   { id: 'projects', label: 'Projects' },
   { id: 'mission', label: 'Mission' },
   { id: 'achievements', label: 'Achievements' },
-  { id: 'blog', label: 'Blog' },
+  { id: 'blog', label: 'Upcoming Projects' },
   { id: 'contact', label: 'Contact' },
 ]

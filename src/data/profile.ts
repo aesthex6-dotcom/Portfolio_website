@@ -38,7 +38,7 @@ export const profile: Profile = {
 
   socials: {
     github: 'https://github.com/aesthex6-dotcom', // ✍️ https://github.com/your-handle
-    linkedin: '', // ✍️ https://www.linkedin.com/in/your-handle
+    linkedin: 'https://www.linkedin.com/in/himanshu-arya-99a125403/',
     email: 'himanshuog324@gmail.com', // ✍️ mailto:you@example.com
     resume: '/resume',
   },

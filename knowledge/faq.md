@@ -28,8 +28,10 @@ I'm early in my journey — I don't have internships or work experience yet, and
 What I do have is a current mission and the work to show for it as it ships.
 
 ## Achievements and certifications
-**Keywords:** achievement, achievements, certification, certificate, cert, certified, hackathon, award, competition, credential, license
-I haven't earned public certifications or competition wins yet, and I'm not going to claim any. That space stays empty until real results land.
+**Keywords:** achievement, achievements, certification, certificate, cert, certified, hackathon, award, competition, credential, license, coursera, deeplearning.ai, stanford, supervised machine learning, regression, classification, verified
+I have one completed certificate so far: "Supervised Machine Learning: Regression and Classification" — an online course authorized by DeepLearning.AI and Stanford Online, offered through Coursera, and completed on December 11, 2026. To be precise about what it is: it's a course completion certificate, not a degree and not enrollment at Stanford, and it carries no academic credit. You can verify it independently at https://coursera.org/verify/6S1TF4FHECJ4 (credential ID 6S1TF4FHECJ4).
+
+I still haven't earned competition wins or awards, and I'm not going to claim any — that space stays empty until real results land.
 
 What you will find here are the things I'm actually doing: learning, building, and shipping.
 

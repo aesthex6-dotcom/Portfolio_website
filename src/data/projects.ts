@@ -28,6 +28,7 @@ export const projects: Project[] = [
     glyph: 'K',
     tech: ['React', 'TypeScript', 'Vite', 'Tailwind', 'Framer Motion', 'Markdown'],
     github: '', // ✍️ add the real repo URL once this portfolio is public — empty hides the GitHub link
+    image: '/public/projects/kumar-portfolio-card.webp',
     metrics: [
       { label: 'Knowledge files', value: '7' },
       { label: 'Sections', value: '7' },

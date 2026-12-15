@@ -1,4 +1,6 @@
-import { motion, useScroll, useTransform } from 'framer-motion'
+import { useEffect } from 'react'
+import { motion, useMotionValue, useScroll, useTransform } from 'framer-motion'
+import { backgroundScrollHold } from './scrollHold'
 import { usePrefersReducedMotion } from '@/hooks/usePrefersReducedMotion'
 
 /**
@@ -28,6 +30,55 @@ export function EngineeredField() {
   const reduced = usePrefersReducedMotion()
   const { scrollYProgress } = useScroll()
 
+  /* While a pinned scroll experience (Thoughts) owns the scroll, hold the
+     mechanism at the progress where the pin engaged. On release, ease from
+     the held value forward to the live progress instead of snapping. */
+  const effective = useMotionValue(scrollYProgress.get())
+  useEffect(() => {
+    let raf = 0
+    let catchUp: { from: number; start: number } | null = null
+    const HOLD_DUR = 900
+
+    const apply = (v: number, now: number) => {
+      if (catchUp) {
+        const p = Math.min(1, (now - catchUp.start) / HOLD_DUR)
+        const ease = 1 - Math.pow(1 - p, 3)
+        const live = scrollYProgress.get()
+        effective.set(catchUp.from + (live - catchUp.from) * ease)
+        if (p >= 1) catchUp = null
+      } else {
+        effective.set(v)
+      }
+    }
+
+    const unsub = scrollYProgress.on('change', (v) => apply(v, performance.now()))
+    const unsubHold = backgroundScrollHold.on('change', (hold) => {
+      if (hold !== null) {
+        catchUp = null
+        effective.set(hold) // freeze exactly where the pin engaged — no jump
+      } else {
+        // Released: ease from the frozen value toward live progress.
+        catchUp = { from: effective.get(), start: performance.now() }
+        const tick = (now: number) => {
+          if (!catchUp) return
+          apply(scrollYProgress.get(), now)
+          if (catchUp) raf = requestAnimationFrame(tick)
+        }
+        raf = requestAnimationFrame(tick)
+      }
+    })
+
+    // If a pin is already engaged on mount, start frozen at its value.
+    const initialHold = backgroundScrollHold.get()
+    if (initialHold !== null) effective.set(initialHold)
+
+    return () => {
+      unsub()
+      unsubHold()
+      cancelAnimationFrame(raf)
+    }
+  }, [effective, scrollYProgress])
+
   // Linear interpolation clamped to the scroll range, or a constant under
   // reduced motion (static at ~60% draw).
   const map = (v: number, a1: number, a2: number, b1: number, b2: number) => {
@@ -36,30 +87,30 @@ export function EngineeredField() {
   }
 
   // strokeDashoffset 1 → hidden, 0 → fully drawn (pathLength normalized to 1).
-  const ringDash = useTransform(scrollYProgress, (v) =>
+  const ringDash = useTransform(effective, (v) =>
     reduced ? 0.4 : map(v, 0, 0.5, 1, 0.15),
   )
   // Crosshair lags the ring by a hair — the mechanism swings into alignment.
-  const crossDash = useTransform(scrollYProgress, (v) =>
+  const crossDash = useTransform(effective, (v) =>
     reduced ? 0.4 : map(v, 0.05, 0.55, 1, 0.15),
   )
   // The signal travels node 1 → node 4 across the whole scroll.
-  const signalDash = useTransform(scrollYProgress, (v) =>
+  const signalDash = useTransform(effective, (v) =>
     reduced ? 0.4 : map(v, 0, 1, 1, 0),
   )
   // The dashed texture settles once the solid pulse has run its course.
-  const signalOpacity = useTransform(scrollYProgress, (v) =>
+  const signalOpacity = useTransform(effective, (v) =>
     reduced ? 1 : map(v, 0.2, 0.9, 0, 1),
   )
   // The dimension arc draws in just after the ring; its tick + label follow.
-  const arcDash = useTransform(scrollYProgress, (v) =>
+  const arcDash = useTransform(effective, (v) =>
     reduced ? 0.4 : map(v, 0.15, 0.6, 1, 0.15),
   )
-  const arcDetail = useTransform(scrollYProgress, (v) =>
+  const arcDetail = useTransform(effective, (v) =>
     reduced ? 0.6 : map(v, 0.2, 0.65, 0, 0.6),
   )
   // The datum baseline is present from the start, sharpening as you read.
-  const baselineOpacity = useTransform(scrollYProgress, (v) =>
+  const baselineOpacity = useTransform(effective, (v) =>
     reduced ? 1 : map(v, 0, 0.4, 0.3, 1),
   )
 
@@ -92,36 +143,36 @@ export function EngineeredField() {
 
   // A packet routes node 1 → node 4; each node lights as the packet passes
   // and stays lit (progressive construction), unlighting as you scroll back.
-  const packetX = useTransform(scrollYProgress, (v) =>
+  const packetX = useTransform(effective, (v) =>
     reduced ? 40 : pointAt(v).x,
   )
-  const packetY = useTransform(scrollYProgress, (v) =>
+  const packetY = useTransform(effective, (v) =>
     reduced ? 54 : pointAt(v).y,
   )
   // Each node lights as the packet passes and stays lit (progressive
   // construction), unlighting as you scroll back.
   const nodeOpacity = [
-    useTransform(scrollYProgress, (v) =>
+    useTransform(effective, (v) =>
       reduced ? 0.45 : map(v, -0.08, 0.1, 0.05, 0.5),
     ),
-    useTransform(scrollYProgress, (v) =>
+    useTransform(effective, (v) =>
       reduced ? 0.45 : map(v, 0.22, 0.4, 0.05, 0.5),
     ),
-    useTransform(scrollYProgress, (v) =>
+    useTransform(effective, (v) =>
       reduced ? 0.45 : map(v, 0.52, 0.7, 0.05, 0.5),
     ),
-    useTransform(scrollYProgress, (v) =>
+    useTransform(effective, (v) =>
       reduced ? 0.45 : map(v, 0.82, 1.0, 0.05, 0.5),
     ),
   ]
 
   // Far plane — the graticule settles in across the back half of the scroll.
-  const graticuleOpacity = useTransform(scrollYProgress, (v) =>
+  const graticuleOpacity = useTransform(effective, (v) =>
     reduced ? 0.7 : map(v, 0.3, 1, 0, 0.7),
   )
   // A second, slower route line crosses the composition late — deeper than
   // the signal path, drawn in over the back quarter.
-  const routeDash = useTransform(scrollYProgress, (v) =>
+  const routeDash = useTransform(effective, (v) =>
     reduced ? 0.55 : map(v, 0.55, 1, 1, 0),
   )
 

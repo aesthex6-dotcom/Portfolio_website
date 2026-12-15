@@ -11,6 +11,6 @@ export const navSections: NavSection[] = [
   { id: 'projects', label: 'Projects' },
   { id: 'mission', label: 'Current Mission' },
   { id: 'achievements', label: 'Achievements' },
-  { id: 'blog', label: 'Blog' },
+  { id: 'blog', label: 'Upcoming Projects' },
   { id: 'contact', label: 'Contact' },
 ]
